@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대출레이더 — 정책대출 금리·자격·한도 한눈에</title><meta name="description" content="디딤돌·버팀목·신생아 특례·햇살론·학자금·소상공인 정책자금까지, 정책대출 금리와 자격·한도를 공식 출처 기준으로 비교하세요.">
+<meta name="robots" content="index,follow"><meta name="theme-color" content="#2563eb">
+<link rel="canonical" href="https://ondj2022-cell.github.io/loan-radar/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="대출레이더"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="대출레이더 — 정책대출 금리·자격·한도 한눈에"><meta property="og:description" content="디딤돌·버팀목·신생아 특례·햇살론·학자금·소상공인 정책자금까지, 정책대출 금리와 자격·한도를 공식 출처 기준으로 비교하세요.">
+<meta property="og:url" content="https://ondj2022-cell.github.io/loan-radar/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/styles.css">
+<script>(function(){try{var s=localStorage.getItem('loanRadar.theme');var d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){}})();</script>
+</head><body><header class="site-header"><div class="container header-inner">
+<a class="brand" href="index.html" aria-label="대출레이더 홈"><span class="brand-mark" aria-hidden="true">🏦</span><span class="brand-name">대출레이더</span><span class="brand-en">LOAN RADAR</span></a>
+<nav class="main-nav" aria-label="주요 메뉴"><a href="index.html#loans">정책대출</a><a href="index.html#compare">금리 비교표</a><a href="index.html#faq">FAQ</a><a href="about.html">소개</a></nav>
+<button type="button" class="icon-btn" id="themeToggle" aria-label="다크 모드로 전환" aria-pressed="false">🌙</button></div>
+<nav class="sister-tabs" aria-label="레이더 사이트 전환"><div class="container sister-tabs-inner"><a class="sister-tab" href="https://ondj2022-cell.github.io/price-radar/" rel="noopener"><span aria-hidden="true">🔥</span>가격레이더</a><a class="sister-tab" href="https://ondj2022-cell.github.io/grant-radar/" rel="noopener"><span aria-hidden="true">💰</span>지원레이더</a><a class="sister-tab" href="https://ondj2022-cell.github.io/deuktem-note/" rel="noopener"><span aria-hidden="true">🎁</span>득템노트</a><a class="sister-tab" href="https://ondj2022-cell.github.io/cheongyak-radar/" rel="noopener"><span aria-hidden="true">🏠</span>청약레이더</a><a class="sister-tab is-active" href="https://ondj2022-cell.github.io/loan-radar/" aria-current="page" rel="noopener"><span aria-hidden="true">🏦</span>대출레이더</a><a class="sister-tab" href="https://ondj2022-cell.github.io/alba-radar/" rel="noopener"><span aria-hidden="true">💼</span>알바레이더</a><a class="sister-tab" href="https://ondj2022-cell.github.io/exam-radar/" rel="noopener"><span aria-hidden="true">📝</span>시험레이더</a><a class="sister-tab" href="https://ondj2022-cell.github.io/festival-radar/" rel="noopener"><span aria-hidden="true">🎉</span>축제레이더</a></div></nav></header>
+<main><section class="hero"><div class="container">
+<p class="eyebrow">🏦 LOAN RADAR · 정책대출 정보</p>
+<h1>정책대출, 금리부터 자격까지<br>한곳에서 비교하세요</h1>
+<p class="hero-desc">디딤돌·버팀목·신생아 특례·햇살론·학자금·사업자 정책자금의 금리, 한도, 자격을 공식 출처 기준으로 정리했습니다. 이 사이트는 금융상품을 권유하거나 중개하지 않는 정보 제공 목적입니다.</p>
+<p class="updated">🕐 데이터 업데이트: <strong id="updatedAt">2027-01-01</strong> 확인 기준 · <span id="totalCount"></span></p>
+<div class="notice"><strong>먼저 확인하세요.</strong> 표시 금리는 소득·보증금·기간 구간과 우대 조건에 따라 달라지고, 보증료가 별도로 붙는 상품이 있습니다. 신청 전 각 카드의 공식 출처에서 최신 공고를 다시 확인하세요.</div>
+</div></section>
+<div class="container"><div class="ad-slot" aria-label="광고 영역"><span>광고 영역 (AdSense)</span></div></div>
+<section id="loans" class="container">
+<div class="controls" role="search">
+<label class="search-box"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="상품명·대상·기관 검색 (예: 신혼, 청년, 햇살론)" aria-label="정책대출 검색"></label>
+<select id="cat" aria-label="분류 필터"><option value="">전체 분류</option><option>주택구입</option><option>전세</option><option>월세</option><option>생활·서민</option><option>청년·학자금</option><option>사업자</option></select>
+<select id="sort" aria-label="정렬"><option value="default">기본순</option><option value="rate">금리 낮은순</option><option value="limit">한도 큰순</option><option value="name">이름순</option></select>
+<button type="button" id="favOnly" class="chip-btn" aria-pressed="false">⭐ 찜만 보기</button>
+</div>
+<p id="resultCount" class="muted" aria-live="polite"></p>
+<div id="cards" class="cards"></div>
+<p id="empty" class="empty" hidden>조건에 맞는 정책대출이 없습니다. 검색어나 분류를 바꿔 보세요.</p>
+</section>
+<section id="compare" class="container prose">
+<h2>금리 비교표</h2>
+<p class="muted">최저 금리 구간 기준 정렬입니다. 구간·우대·보증료에 따라 실제 금리는 달라지며, 기준금리 연동 상품은 분기마다 바뀝니다.</p>
+<div class="table-wrap"><table id="compareTable"><thead><tr><th>상품</th><th>분류</th><th>금리</th><th>한도</th><th>대상</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="calc" class="container prose">
+<h2>월 상환액 간이 계산기</h2>
+<p class="muted">원리금균등상환 기준 참고용 계산입니다. 거치기간·보증료·수수료·금리 변동은 반영되지 않으므로 실제 상환액과 다를 수 있습니다.</p>
+<div class="controls">
+<label class="search-box"><input id="calcAmt" type="number" min="0" placeholder="대출금액 (만원)" aria-label="대출금액 만원"></label>
+<label class="search-box"><input id="calcRate" type="number" min="0" step="0.01" placeholder="연 금리 (%)" aria-label="연 금리 퍼센트"></label>
+<label class="search-box"><input id="calcYears" type="number" min="1" placeholder="기간 (년)" aria-label="기간 년"></label>
+<button type="button" id="calcBtn" class="chip-btn">계산하기</button>
+</div>
+<p id="calcResult" aria-live="polite" style="font-weight:700"></p>
+</section>
+<section class="container"><div id="coupangBox"></div></section>
+<section id="faq" class="container prose">
+<h2>자주 묻는 질문</h2>
+<details><summary>이 사이트에서 대출을 신청할 수 있나요?</summary><p>아니요. 대출레이더는 정보 제공 사이트로, 신청·중개·알선을 하지 않습니다. 각 카드의 신청 경로와 공식 출처를 통해 취급 기관에서 직접 신청하세요.</p></details>
+<details><summary>표시된 금리 그대로 받을 수 있나요?</summary><p>아니요. 금리는 소득·보증금·기간 구간, 우대 조건, 신용도와 심사 결과에 따라 달라집니다. 보증료가 별도로 붙는 상품(햇살론 등)은 총비용을 함께 보세요.</p></details>
+<details><summary>자격에 맞으면 무조건 승인되나요?</summary><p>아니요. 자격 요건은 신청 가능 조건일 뿐이며, 소득·자산·신용·담보 심사와 예산 상황에 따라 거절되거나 한도가 줄 수 있습니다.</p></details>
+<details><summary>정책자금 신청을 도와준다는 연락을 받았어요.</summary><p>정책자금은 본인이 공식 누리집에서 직접 신청하는 것이 원칙이며, 중개 수수료를 요구하는 연락은 불법 중개일 수 있습니다. 기관 공식 번호로 직접 확인하세요.</p></details>
+<details><summary>찜한 상품은 어디에 저장되나요?</summary><p>브라우저의 로컬 저장소에만 저장되며 서버로 전송되지 않습니다. 기기를 바꾸거나 저장 데이터를 지우면 초기화됩니다.</p></details>
+<details><summary>데이터는 얼마나 자주 갱신되나요?</summary><p>공고 변경이 확인될 때 갱신하며, 각 카드에 확인 날짜와 출처를 표시합니다. 신청 직전에는 반드시 공식 출처의 최신 기준을 확인하세요.</p></details>
+</section>
+<div class="container"><div class="ad-slot" aria-label="광고 영역"><span>광고 영역 (AdSense)</span></div></div>
+</main>
+<footer class="site-footer"><div class="container">
+<p><strong>대출레이더</strong>는 정책대출의 금리·자격·한도를 공식 출처 기준으로 정리해 보여주는 정보 제공 사이트입니다. 금융상품 권유·중개·알선을 하지 않으며, 대출 승인 여부와 최종 금리·한도는 취급 기관의 심사로 정해집니다.</p>
+<p class="warn">⚠️ 대출은 갚아야 하는 빚입니다. 금리뿐 아니라 보증료·수수료, 상환 기간, 중도상환 조건, 연체 시 불이익을 함께 확인하세요. 자격을 사칭해 수수료를 요구하는 불법 중개·보이스피싱에 주의하세요. 정책자금 신청에 별도 중개 수수료는 필요하지 않습니다.</p>
+<nav class="footer-nav"><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의</a></nav>
+<p class="muted">데이터 확인일: 2027-01-01 · 금리·한도·자격은 공고 변경으로 달라질 수 있습니다.</p>
+</div></footer><script src="config.js"></script><script src="assets/common.js"></script><script src="assets/app.js"></script></body></html>
