@@ -51,7 +51,7 @@
       var url=tpl.replace('{query}',encodeURIComponent(it.query)).replace('{tag}',encodeURIComponent(cfg.COUPANG_PARTNERS_TAG||''));
       html+='<a class="coupang-item" href="'+esc(url)+'" target="_blank" rel="noopener sponsored"><span class="emoji" aria-hidden="true">'+esc(it.emoji)+'</span><h3>'+esc(it.title)+'</h3><p>'+esc(it.desc)+'</p></a>';
     });
-    html+='</div><p class="disclosure">'+esc(cfg.COUPANG_DISCLOSURE_TEXT||'')+'</p></div>';
+    html+='</div><p class="disclosure partners-disclosure">'+esc(cfg.COUPANG_DISCLOSURE_TEXT||'')+'</p></div>';
     box.innerHTML=html;
   }
   [q,cat,sort].forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render);});
