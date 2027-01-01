@@ -3,12 +3,40 @@
   var KEY=cfg.BOOKMARK_STORAGE_KEY||'loanRadar.bookmarks.v1';
   var favs={};try{favs=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
   var items=[];
+  var COUPANG_INFEED_EVERY=12; // 쿠팡 파트너스 인피드: 카드 12개마다 1개
+  var COUPANG_INFEED_MAX=3; // 한 화면 최대 3개
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function saveFavs(){try{localStorage.setItem(KEY,JSON.stringify(favs));}catch(e){}}
   var q=document.getElementById('q'),cat=document.getElementById('cat'),sort=document.getElementById('sort'),favOnly=document.getElementById('favOnly');
   var cards=document.getElementById('cards'),empty=document.getElementById('empty'),count=document.getElementById('resultCount');
   // URL ?q= 지원
   try{var p=new URLSearchParams(location.search);if(p.get('q'))q.value=p.get('q');}catch(e){}
+  function coupangUrl(it){
+    var tpl=cfg.COUPANG_SEARCH_TEMPLATE||'https://www.coupang.com/np/search?q={query}&channel=user&lptag={tag}';
+    return tpl.replace('{query}',encodeURIComponent(it.query||it.title||'')).replace('{tag}',encodeURIComponent(cfg.COUPANG_PARTNERS_TAG||''));
+  }
+  // 목록 인피드 광고 자리: 카드 12개마다 1개, 최대 3개, 마지막 카드 뒤에는 넣지 않는다.
+  function coupangInfeedSlot(idx,total){
+    var n=idx+1;
+    if(n%COUPANG_INFEED_EVERY!==0||idx>=total-1)return -1;
+    var slot=n/COUPANG_INFEED_EVERY-1;
+    return slot<COUPANG_INFEED_MAX?slot:-1;
+  }
+  function coupangInfeedHTML(slot){
+    if(!cfg.COUPANG_PARTNERS_ENABLED||!cfg.COUPANG_PARTNERS_TAG)return '';
+    var pool=(cfg.COUPANG_INFEED_ITEMS&&cfg.COUPANG_INFEED_ITEMS.length)?cfg.COUPANG_INFEED_ITEMS:(cfg.AFFILIATE_ITEMS||[]);
+    if(!pool.length)return '';
+    var start=((slot%pool.length)+pool.length)%pool.length,picked=[];
+    for(var k=0;k<Math.min(3,pool.length);k++)picked.push(pool[(start+k)%pool.length]);
+    var rows=picked.map(function(it){
+      return '<a class="coupang-item coupang-infeed-item" href="'+esc(coupangUrl(it))+'" target="_blank" rel="noopener sponsored">'
+      +'<span class="emoji" aria-hidden="true">'+esc(it.emoji||'🛒')+'</span><span class="ci-title">'+esc(it.title)+'</span><span class="ci-go">보기 ↗</span></a>';
+    }).join('');
+    return '<aside class="card coupang-infeed" aria-label="광고 · 쿠팡 파트너스 추천 상품">'
+      +'<div class="coupang-infeed-head"><span class="badge badge-ad">광고</span><h3>이사·생활 준비물도 함께 보기</h3></div>'
+      +rows
+      +'<p class="disclosure partners-disclosure">'+esc(cfg.COUPANG_DISCLOSURE_TEXT||'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.')+'</p></aside>';
+  }
   function render(){
     var kw=(q.value||'').trim().toLowerCase(),c=cat.value,fo=favOnly.getAttribute('aria-pressed')==='true';
     var list=items.filter(function(it){
@@ -22,7 +50,7 @@
     if(sort.value==='name')list=list.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ko');});
     count.textContent='전체 '+items.length+'건 중 '+list.length+'건 표시';
     empty.hidden=list.length>0;
-    cards.innerHTML=list.map(function(it){
+    cards.innerHTML=list.map(function(it,idx){
       var fav=!!favs[it.id];
       return '<article class="card"><div class="card-top"><span class="badge">'+esc(it.cat)+'</span>'
       +'<button type="button" class="fav-btn" data-fav="'+esc(it.id)+'" aria-pressed="'+fav+'" aria-label="'+esc(it.name)+' 찜하기">'+(fav?'⭐':'☆')+'</button></div>'
@@ -32,7 +60,8 @@
       +'<p class="kv"><b>기간</b>'+esc(it.period)+'</p>'
       +'<p class="kv"><b>자격</b>'+esc(it.qual)+'</p>'
       +'<p class="kv"><b>신청</b>'+esc(it.apply)+'</p>'
-      +'<p class="src">출처: <a href="'+esc(it.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(it.source)+'</a> · 확인일 '+esc(it.checked)+'</p></article>';
+      +'<p class="src">출처: <a href="'+esc(it.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(it.source)+'</a> · 확인일 '+esc(it.checked)+'</p></article>'
+      +(coupangInfeedSlot(idx,list.length)>=0?coupangInfeedHTML(coupangInfeedSlot(idx,list.length)):'');
     }).join('');
     Array.prototype.forEach.call(cards.querySelectorAll('[data-fav]'),function(b){
       b.addEventListener('click',function(){var id=b.getAttribute('data-fav');if(favs[id])delete favs[id];else favs[id]=1;saveFavs();render();});
@@ -45,13 +74,12 @@
   }
   function renderCoupang(){
     var box=document.getElementById('coupangBox');if(!box||!cfg.COUPANG_PARTNERS_ENABLED)return;
-    var tpl=cfg.COUPANG_SEARCH_TEMPLATE||'https://www.coupang.com/np/search?q={query}';
-    var html='<div class="coupang-box"><h2 style="margin:0">🛒 함께 보면 좋은 준비물 <span class="badge">광고</span></h2><div class="coupang-grid">';
+    var html='<div class="coupang-box"><h2 style="margin:0">🛒 함께 보면 좋은 준비물 <span class="badge badge-ad">광고</span></h2><div class="coupang-grid">';
     (cfg.AFFILIATE_ITEMS||[]).forEach(function(it){
-      var url=tpl.replace('{query}',encodeURIComponent(it.query)).replace('{tag}',encodeURIComponent(cfg.COUPANG_PARTNERS_TAG||''));
+      var url=coupangUrl(it);
       html+='<a class="coupang-item" href="'+esc(url)+'" target="_blank" rel="noopener sponsored"><span class="emoji" aria-hidden="true">'+esc(it.emoji)+'</span><h3>'+esc(it.title)+'</h3><p>'+esc(it.desc)+'</p></a>';
     });
-    html+='</div><p class="disclosure partners-disclosure">'+esc(cfg.COUPANG_DISCLOSURE_TEXT||'')+'</p></div>';
+    html+='</div><p class="disclosure partners-disclosure">'+esc(cfg.COUPANG_DISCLOSURE_TEXT||'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.')+'</p></div>';
     box.innerHTML=html;
   }
   [q,cat,sort].forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render);});
